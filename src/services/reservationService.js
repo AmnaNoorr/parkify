@@ -126,6 +126,17 @@ async function getUpcomingReservations(facilityId = null) {
   return Reservation.find(query).populate('facility space');
 }
 
+async function getAllReservations(filters = {}) {
+  const query = {};
+  if (filters.vehiclePlate) {
+    const plate = (filters.vehiclePlate || '').toUpperCase().trim();
+    query.vehiclePlate = plate;
+  }
+  if (filters.status) query.status = filters.status;
+  if (filters.facilityId) query.facility = filters.facilityId;
+  return Reservation.find(query).populate('facility space').sort({ startTime: -1 }).limit(200).lean();
+}
+
 module.exports = {
   createReservation,
   confirmReservation,
@@ -134,4 +145,5 @@ module.exports = {
   markNoShow,
   getUserReservations,
   getUpcomingReservations,
+  getAllReservations,
 };

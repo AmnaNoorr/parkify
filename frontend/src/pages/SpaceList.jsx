@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { canCreateOrDeleteSpaces } from '../config/roles';
 import { facilitiesApi } from '../api/facilities';
 import { spacesApi } from '../api/spaces';
 
 export default function SpaceList() {
   const { facilityId } = useParams();
+  const { user } = useAuth();
+  const canAddDelete = canCreateOrDeleteSpaces(user?.role);
   const [facility, setFacility] = useState(null);
   const [spaces, setSpaces] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +47,7 @@ export default function SpaceList() {
       <div className="page-header">
         <h1>Spaces {facility ? `· ${facility.name}` : ''}</h1>
         <Link to="/facilities" className="btn btn-ghost">Back to facilities</Link>
-        <Link to={`/facilities/${facilityId}/spaces/new`} className="btn btn-primary">Add space</Link>
+        {canAddDelete && <Link to={`/facilities/${facilityId}/spaces/new`} className="btn btn-primary">Add space</Link>}
       </div>
       {error && <div className="alert alert-error">{error}</div>}
       <div className="form-group" style={{ maxWidth: 200, marginBottom: '1rem' }}>

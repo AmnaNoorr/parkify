@@ -10,11 +10,12 @@ const userSchema = new mongoose.Schema(
     role: {
       type: String,
       required: true,
-      enum: ['city_planner', 'facility_manager', 'enforcement_officer', 'driver'],
+      enum: ['city_planner', 'facility_manager', 'enforcement_officer', 'enforcement_supervisor', 'attendant', 'driver', 'system_admin'],
     },
     tenant: { type: mongoose.Schema.Types.ObjectId, ref: 'Tenant' },
     facilityIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Facility' }],
     vehiclePlates: [String],
+    favoriteFacilityIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Facility' }],
     createdAt: { type: Date, default: Date.now },
     updatedAt: { type: Date, default: Date.now },
   },

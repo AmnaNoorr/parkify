@@ -64,6 +64,10 @@ async function getAll(req, res, query) {
     if (query.type) filters.type = query.type;
     if (query.facilityId) filters.facilityId = query.facilityId;
     if (query.vehiclePlate) filters.vehiclePlate = query.vehiclePlate;
+    // For drivers, filter violations by their vehicle plates
+    if (req.user && req.user.role === 'driver' && req.user.vehiclePlates?.length) {
+      filters.vehiclePlates = req.user.vehiclePlates.map((p) => (p || '').toUpperCase().trim());
+    }
     if (query.startDate || query.endDate) {
       filters.dateRange = {};
       if (query.startDate) filters.dateRange.start = query.startDate;

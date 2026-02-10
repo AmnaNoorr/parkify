@@ -58,6 +58,8 @@ export default function Login() {
         </form>
         <p style={{ marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
           No account? <Link to="/register">Register</Link>
+          {' · '}
+          <Link to="/explore">Browse map</Link>
         </p>
       </div>
     </div>

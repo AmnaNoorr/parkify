@@ -86,6 +86,21 @@ async function extendSession(sessionId, additionalMinutes, additionalPayment) {
   return session;
 }
 
+async function getAllSessions(filters = {}, limit = 50) {
+  const query = {};
+  if (filters.vehiclePlate) {
+    const plate = (filters.vehiclePlate || '').toUpperCase().trim();
+    query.vehiclePlate = plate;
+  }
+  if (filters.active === true) query.checkOutAt = null;
+  if (filters.active === false) query.checkOutAt = { $ne: null };
+  return Session.find(query)
+    .populate({ path: 'space', populate: { path: 'facility' } })
+    .sort({ checkInAt: -1 })
+    .limit(limit)
+    .lean();
+}
+
 module.exports = {
   createSession,
   getActiveSession,
@@ -93,4 +108,5 @@ module.exports = {
   getUserSessions,
   detectOverstays,
   extendSession,
+  getAllSessions,
 };

@@ -2,37 +2,45 @@ import { Link } from 'react-router-dom';
 
 export default function AdminDashboard() {
   return (
-    <div>
+    <div className="dashboard-page">
       <div className="page-header">
-        <h1>Admin dashboard</h1>
+        <h1>Admin Panel</h1>
       </div>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+      <p className="dashboard-subtitle">
         Full system access: facilities, spaces, violations, and city-wide analytics.
       </p>
-      <div className="grid grid-2">
-        <Link to="/facilities" className="card dashboard-card">
+      <div className="dashboard-grid">
+        <Link to="/facilities" className="dashboard-card">
           <h3>Facilities</h3>
-          <p style={{ color: 'var(--text-muted)' }}>Manage all parking facilities and spaces</p>
+          <p>Manage all parking facilities and spaces</p>
         </Link>
-        <Link to="/analytics" className="card dashboard-card">
+        <Link to="/analytics" className="dashboard-card">
           <h3>Analytics</h3>
-          <p style={{ color: 'var(--text-muted)' }}>City-wide dashboard and reports</p>
+          <p>City-wide dashboard and reports</p>
         </Link>
-        <Link to="/violations" className="card dashboard-card">
+        <Link to="/violations" className="dashboard-card">
           <h3>Violations</h3>
-          <p style={{ color: 'var(--text-muted)' }}>View violations and stats</p>
+          <p>View violations and stats</p>
         </Link>
-        <Link to="/map" className="card dashboard-card">
+        <Link to="/map" className="dashboard-card">
           <h3>Map</h3>
-          <p style={{ color: 'var(--text-muted)' }}>View parking network</p>
+          <p>View parking network</p>
         </Link>
-        <Link to="/reservations" className="card dashboard-card">
+        <Link to="/reservations" className="dashboard-card">
           <h3>Reservations</h3>
-          <p style={{ color: 'var(--text-muted)' }}>View reservations</p>
+          <p>View reservations</p>
         </Link>
-        <Link to="/sessions" className="card dashboard-card">
+        <Link to="/sessions" className="dashboard-card">
           <h3>Sessions</h3>
-          <p style={{ color: 'var(--text-muted)' }}>View parking sessions</p>
+          <p>View parking sessions</p>
+        </Link>
+        <Link to="/zones" className="dashboard-card">
+          <h3>Zones</h3>
+          <p>Manage parking zones</p>
+        </Link>
+        <Link to="/tenants" className="dashboard-card">
+          <h3>Tenants</h3>
+          <p>Manage tenants</p>
         </Link>
       </div>
     </div>

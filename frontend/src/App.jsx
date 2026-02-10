@@ -34,6 +34,14 @@ import AnalyticsOccupancy from './pages/AnalyticsOccupancy';
 import AnalyticsRevenue from './pages/AnalyticsRevenue';
 import AnalyticsFacilityPerformance from './pages/AnalyticsFacilityPerformance';
 
+import PublicMap from './pages/PublicMap';
+import ZoneList from './pages/ZoneList';
+import ZoneDetail from './pages/ZoneDetail';
+import ZoneForm from './pages/ZoneForm';
+import TenantList from './pages/TenantList';
+import TenantDetail from './pages/TenantDetail';
+import TenantForm from './pages/TenantForm';
+
 function AppRoutes() {
   const { user, loading } = useAuth();
 
@@ -43,14 +51,15 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
+      <Route path="/explore" element={<PublicMap />} />
       <Route path="/" element={user ? <Layout /> : <Navigate to="/login" replace />}>
         <Route index element={<Home />} />
         <Route path="profile" element={<Profile />} />
-        <Route path="facilities" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><FacilityList /></RoleGuard>} />
+        <Route path="facilities" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR, ROLES.ATTENDANT]}><FacilityList /></RoleGuard>} />
         <Route path="facilities/new" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><FacilityForm /></RoleGuard>} />
-        <Route path="facilities/:id" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><FacilityDetail /></RoleGuard>} />
+        <Route path="facilities/:id" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR, ROLES.ATTENDANT]}><FacilityDetail /></RoleGuard>} />
         <Route path="facilities/:id/edit" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><FacilityForm /></RoleGuard>} />
-        <Route path="facilities/:facilityId/spaces" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><SpaceList /></RoleGuard>} />
+        <Route path="facilities/:facilityId/spaces" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR, ROLES.ATTENDANT]}><SpaceList /></RoleGuard>} />
         <Route path="facilities/:facilityId/spaces/new" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><SpaceForm /></RoleGuard>} />
         <Route path="map" element={<ParkingMap />} />
         <Route path="search" element={<SearchParking />} />
@@ -67,6 +76,14 @@ function AppRoutes() {
         <Route path="analytics/occupancy" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsOccupancy /></RoleGuard>} />
         <Route path="analytics/revenue" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsRevenue /></RoleGuard>} />
         <Route path="analytics/facility/:facilityId/performance" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsFacilityPerformance /></RoleGuard>} />
+        <Route path="zones" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneList /></RoleGuard>} />
+        <Route path="zones/new" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneForm /></RoleGuard>} />
+        <Route path="zones/:id" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneDetail /></RoleGuard>} />
+        <Route path="zones/:id/edit" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneForm /></RoleGuard>} />
+        <Route path="tenants" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><TenantList /></RoleGuard>} />
+        <Route path="tenants/new" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><TenantForm /></RoleGuard>} />
+        <Route path="tenants/:id" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><TenantDetail /></RoleGuard>} />
+        <Route path="tenants/:id/edit" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><TenantForm /></RoleGuard>} />
       </Route>
       <Route path="*" element={<Navigate to={user ? '/' : '/login'} replace />} />
     </Routes>

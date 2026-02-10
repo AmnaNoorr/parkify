@@ -34,6 +34,7 @@ router.get('/health', (req, res) => {
 });
 
 require('../routes/authRoutes');
+require('../routes/publicRoutes');
 require('../routes/facilityRoutes');
 require('../routes/spaceRoutes');
 require('../routes/searchRoutes');
@@ -42,6 +43,8 @@ require('../routes/sessionRoutes');
 require('../routes/violationRoutes');
 require('../routes/webhookRoutes');
 require('../routes/analyticsRoutes');
+require('../routes/zoneRoutes');
+require('../routes/tenantRoutes');
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

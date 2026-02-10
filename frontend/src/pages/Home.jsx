@@ -4,6 +4,9 @@ import AdminDashboard from './dashboards/AdminDashboard';
 import OperatorDashboard from './dashboards/OperatorDashboard';
 import OfficerDashboard from './dashboards/OfficerDashboard';
 import DriverDashboard from './dashboards/DriverDashboard';
+import AttendantDashboard from './dashboards/AttendantDashboard';
+import SupervisorDashboard from './dashboards/SupervisorDashboard';
+import SystemAdminDashboard from './dashboards/SystemAdminDashboard';
 
 export default function Home() {
   const { user } = useAuth();
@@ -13,6 +16,9 @@ export default function Home() {
   if (role === ROLES.OPERATOR) return <OperatorDashboard />;
   if (role === ROLES.OFFICER) return <OfficerDashboard />;
   if (role === ROLES.DRIVER) return <DriverDashboard />;
+  if (role === ROLES.ATTENDANT) return <AttendantDashboard />;
+  if (role === ROLES.SUPERVISOR) return <SupervisorDashboard />;
+  if (role === ROLES.SYSTEM_ADMIN) return <SystemAdminDashboard />;
 
   return (
     <div>

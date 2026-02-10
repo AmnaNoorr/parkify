@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { canDeleteFacility } from '../config/roles';
+import { canDeleteFacility, canCreateOrEditFacility } from '../config/roles';
 import { facilitiesApi } from '../api/facilities';
 
 export default function FacilityDetail() {
@@ -48,7 +48,7 @@ export default function FacilityDetail() {
       <div className="page-header">
         <h1>{facility.name}</h1>
         <div>
-          <Link to={`/facilities/${id}/edit`} className="btn btn-ghost">Edit</Link>
+          {canCreateOrEditFacility(user?.role) && <Link to={`/facilities/${id}/edit`} className="btn btn-ghost">Edit</Link>}
           <Link to={`/facilities/${id}/spaces`} className="btn btn-primary" style={{ marginLeft: '0.5rem' }}>Spaces</Link>
           {canDeleteFacility(user?.role) && (
             <button type="button" className="btn btn-danger btn-sm" style={{ marginLeft: '0.5rem' }} onClick={handleDelete}>Delete</button>

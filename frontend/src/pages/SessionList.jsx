@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { canStartSession } from '../config/roles';
+import { canStartSession, ROLES } from '../config/roles';
 import { sessionsApi } from '../api/sessions';
 
 export default function SessionList() {
@@ -11,6 +11,8 @@ export default function SessionList() {
   const [error, setError] = useState('');
   const [vehiclePlate, setVehiclePlate] = useState('');
   const [limit, setLimit] = useState(20);
+  const isDriver = user?.role === ROLES.DRIVER;
+  const canCheckInOut = [ROLES.ATTENDANT, ROLES.OPERATOR, ROLES.ADMIN].includes(user?.role);
 
   useEffect(() => {
     let cancelled = false;
@@ -23,10 +25,25 @@ export default function SessionList() {
     return () => { cancelled = true; };
   }, [vehiclePlate, limit]);
 
+  const handleCheckOut = async (sessionId) => {
+    if (!window.confirm('Check out this session?')) return;
+    try {
+      setError('');
+      await sessionsApi.checkOut(sessionId, {});
+      setSessions((prev) =>
+        prev.map((s) =>
+          s._id === sessionId ? { ...s, checkOutAt: new Date().toISOString(), paymentStatus: 'paid' } : s
+        )
+      );
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div>
       <div className="page-header">
-        <h1>Sessions</h1>
+        <h1>{isDriver ? 'My sessions' : 'Sessions'}</h1>
         {canStartSession(user?.role) && (
           <Link to="/sessions/new" className="btn btn-primary">Start session</Link>
         )}
@@ -35,7 +52,7 @@ export default function SessionList() {
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         <div className="form-group" style={{ marginBottom: 0, maxWidth: 180 }}>
           <label>Vehicle plate</label>
-          <input value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Optional" />
+          <input value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Filter by plate" />
         </div>
         <div className="form-group" style={{ marginBottom: 0, maxWidth: 100 }}>
           <label>Limit</label>
@@ -54,6 +71,7 @@ export default function SessionList() {
                 <th>Check in</th>
                 <th>Check out</th>
                 <th>Amount</th>
+                {canCheckInOut && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -64,6 +82,13 @@ export default function SessionList() {
                   <td>{s.checkInAt ? new Date(s.checkInAt).toLocaleString() : '-'}</td>
                   <td>{s.checkOutAt ? new Date(s.checkOutAt).toLocaleString() : 'Active'}</td>
                   <td>₹{s.amountPaid ?? 0}</td>
+                  {canCheckInOut && (
+                    <td>
+                      {!s.checkOutAt && (
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => handleCheckOut(s._id)}>Check out</button>
+                      )}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

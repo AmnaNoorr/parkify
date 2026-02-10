@@ -34,7 +34,7 @@ async function getProfile(req, res) {
 async function updateProfile(req, res) {
   try {
     const body = req.body || {};
-    const allowed = ['name', 'vehiclePlates'];
+    const allowed = ['name', 'vehiclePlates', 'favoriteFacilityIds'];
     allowed.forEach((key) => {
       if (body[key] !== undefined) req.user[key] = body[key];
     });

@@ -55,24 +55,38 @@ async function checkIn(req, res, params) {
 
 async function getUserReservations(req, res, query) {
   try {
+    const role = req.user?.role;
     let vehiclePlate = query.vehiclePlate;
-    if (req.user && req.user.role === 'driver' && req.user.vehiclePlates?.length) {
-      if (!vehiclePlate) vehiclePlate = req.user.vehiclePlates;
-      else {
-        const plate = (vehiclePlate || '').toUpperCase().trim();
-        if (!req.user.vehiclePlates.map((p) => (p || '').toUpperCase()).includes(plate)) {
-          sendError(res, 403, 'Not authorized for this vehicle');
-          return;
+
+    if (role === 'driver') {
+      // Driver: filter by their vehicle plates
+      if (req.user.vehiclePlates?.length) {
+        if (!vehiclePlate) vehiclePlate = req.user.vehiclePlates;
+        else {
+          const plate = (vehiclePlate || '').toUpperCase().trim();
+          if (!req.user.vehiclePlates.map((p) => (p || '').toUpperCase()).includes(plate)) {
+            sendError(res, 403, 'Not authorized for this vehicle');
+            return;
+          }
+          vehiclePlate = plate;
         }
-        vehiclePlate = plate;
+      } else if (!vehiclePlate) {
+        // Driver with no plates registered - return empty
+        sendJSON(res, 200, { success: true, reservations: [] });
+        return;
       }
-    } else if (!vehiclePlate) {
-      sendError(res, 400, 'vehiclePlate is required');
-      return;
+      const status = query.status || null;
+      const reservations = await reservationService.getUserReservations(vehiclePlate, status);
+      sendJSON(res, 200, { success: true, reservations });
+    } else {
+      // Non-driver roles (admin, operator, attendant, etc.): return all reservations
+      const filters = {};
+      if (vehiclePlate) filters.vehiclePlate = vehiclePlate;
+      if (query.status) filters.status = query.status;
+      if (query.facilityId) filters.facilityId = query.facilityId;
+      const reservations = await reservationService.getAllReservations(filters);
+      sendJSON(res, 200, { success: true, reservations });
     }
-    const status = query.status || null;
-    const reservations = await reservationService.getUserReservations(vehiclePlate, status);
-    sendJSON(res, 200, { success: true, reservations });
   } catch (error) {
     sendError(res, 500, error.message);
   }

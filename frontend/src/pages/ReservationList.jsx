@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { canCreateReservation } from '../config/roles';
+import { canCreateReservation, ROLES } from '../config/roles';
 import { reservationsApi } from '../api/reservations';
 
 export default function ReservationList() {
@@ -11,6 +11,7 @@ export default function ReservationList() {
   const [error, setError] = useState('');
   const [vehiclePlate, setVehiclePlate] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
+  const isDriver = user?.role === ROLES.DRIVER;
 
   useEffect(() => {
     let cancelled = false;
@@ -39,7 +40,7 @@ export default function ReservationList() {
   return (
     <div>
       <div className="page-header">
-        <h1>My reservations</h1>
+        <h1>{isDriver ? 'My reservations' : 'Reservations'}</h1>
         {canCreateReservation(user?.role) && (
           <Link to="/reservations/new" className="btn btn-primary">Book a space</Link>
         )}
@@ -48,7 +49,7 @@ export default function ReservationList() {
       <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
         <div className="form-group" style={{ marginBottom: 0, maxWidth: 180 }}>
           <label>Vehicle plate</label>
-          <input value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Optional" />
+          <input value={vehiclePlate} onChange={(e) => setVehiclePlate(e.target.value)} placeholder="Filter by plate" />
         </div>
         <div className="form-group" style={{ marginBottom: 0, maxWidth: 150 }}>
           <label>Status</label>

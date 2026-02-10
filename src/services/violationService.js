@@ -44,6 +44,10 @@ async function getAllViolations(filters = {}, page = 1, limit = 20) {
   if (filters.type) query.type = filters.type;
   if (filters.facilityId) query.facility = filters.facilityId;
   if (filters.vehiclePlate) query.vehiclePlate = (filters.vehiclePlate || '').toUpperCase().trim();
+  // Filter by driver's vehicle plates array
+  if (filters.vehiclePlates && filters.vehiclePlates.length) {
+    query.vehiclePlate = { $in: filters.vehiclePlates };
+  }
   if (filters.dateRange && (filters.dateRange.start || filters.dateRange.end)) {
     query.reportedAt = {};
     if (filters.dateRange.start) query.reportedAt.$gte = new Date(filters.dateRange.start);

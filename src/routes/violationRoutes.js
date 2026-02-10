@@ -8,6 +8,6 @@ router.get('/api/violations/hotspots', authenticate, checkTenantAccess, violatio
 router.get('/api/violations/repeat-offenders', authenticate, checkTenantAccess, violationController.getRepeatOffenders);
 router.get('/api/violations/:id', authenticate, violationController.getById);
 router.get('/api/violations', authenticate, checkTenantAccess, violationController.getAll);
-router.patch('/api/violations/:id/status', authenticate, authorize('enforcement_officer'), checkTenantAccess, violationController.updateStatus);
+router.patch('/api/violations/:id/status', authenticate, authorize('enforcement_officer', 'enforcement_supervisor'), checkTenantAccess, violationController.updateStatus);
 router.post('/api/violations/:id/payment', authenticate, violationController.processPayment);
 router.post('/api/violations/:id/appeal', authenticate, violationController.fileAppeal);

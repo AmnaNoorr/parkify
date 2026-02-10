@@ -47,24 +47,38 @@ async function checkOut(req, res, params) {
 
 async function getUserSessions(req, res, query) {
   try {
+    const role = req.user?.role;
     let vehiclePlate = query.vehiclePlate;
-    if (req.user && req.user.role === 'driver' && req.user.vehiclePlates?.length) {
-      if (!vehiclePlate) vehiclePlate = req.user.vehiclePlates;
-      else {
-        const plate = (vehiclePlate || '').toUpperCase().trim();
-        if (!req.user.vehiclePlates.map((p) => (p || '').toUpperCase()).includes(plate)) {
-          sendError(res, 403, 'Not authorized for this vehicle');
-          return;
+    const limit = Math.min(50, parseInt(query.limit, 10) || 20);
+
+    if (role === 'driver') {
+      // Driver: filter by their vehicle plates
+      if (req.user.vehiclePlates?.length) {
+        if (!vehiclePlate) vehiclePlate = req.user.vehiclePlates;
+        else {
+          const plate = (vehiclePlate || '').toUpperCase().trim();
+          if (!req.user.vehiclePlates.map((p) => (p || '').toUpperCase()).includes(plate)) {
+            sendError(res, 403, 'Not authorized for this vehicle');
+            return;
+          }
+          vehiclePlate = plate;
         }
-        vehiclePlate = plate;
+      } else if (!vehiclePlate) {
+        // Driver with no plates registered - return empty
+        sendJSON(res, 200, { success: true, sessions: [] });
+        return;
       }
-    } else if (!vehiclePlate) {
-      sendError(res, 400, 'vehiclePlate is required');
-      return;
+      const sessions = await sessionService.getUserSessions(vehiclePlate, limit);
+      sendJSON(res, 200, { success: true, sessions });
+    } else {
+      // Non-driver roles: return all sessions
+      const filters = {};
+      if (vehiclePlate) filters.vehiclePlate = vehiclePlate;
+      if (query.active === 'true') filters.active = true;
+      if (query.active === 'false') filters.active = false;
+      const sessions = await sessionService.getAllSessions(filters, limit);
+      sendJSON(res, 200, { success: true, sessions });
     }
-    const limit = Math.min(50, parseInt(query.limit, 10) || 10);
-    const sessions = await sessionService.getUserSessions(vehiclePlate, limit);
-    sendJSON(res, 200, { success: true, sessions });
   } catch (error) {
     sendError(res, 500, error.message);
   }

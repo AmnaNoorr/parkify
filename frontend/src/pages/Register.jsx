@@ -6,7 +6,10 @@ const ROLES = [
   { value: 'city_planner', label: 'City Planner' },
   { value: 'facility_manager', label: 'Facility Manager' },
   { value: 'enforcement_officer', label: 'Enforcement Officer' },
+  { value: 'enforcement_supervisor', label: 'Enforcement Supervisor' },
+  { value: 'attendant', label: 'Attendant' },
   { value: 'driver', label: 'Driver' },
+  { value: 'system_admin', label: 'System Admin' },
 ];
 
 export default function Register() {
