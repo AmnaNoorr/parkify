@@ -14,6 +14,8 @@ L.Icon.Default.mergeOptions({
 
 const DEFAULT_CENTER = [33.6844, 73.0479];
 const DEFAULT_ZOOM = 13;
+const TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 
 export default function PublicMap() {
   const [center, setCenter] = useState(DEFAULT_CENTER);
@@ -82,7 +84,7 @@ export default function PublicMap() {
         </div>
         <div className="map-wrapper" style={{ height: 400 }}>
           <MapContainer center={center} zoom={DEFAULT_ZOOM} style={{ height: '100%', width: '100%', borderRadius: 'var(--radius)' }} scrollWheelZoom>
-            <TileLayer attribution='&copy; OpenStreetMap' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} />
             {nearby.map((item, i) => {
               const fac = item.facility || item;
               const coords = fac.location?.coordinates || fac.coordinates;
@@ -94,7 +96,7 @@ export default function PublicMap() {
                     <strong>{fac.name || 'Parking'}</strong>
                     <br />
                     {item.distance != null && `${item.distance.toFixed(2)} km`}
-                    {item.currentPrice != null && ` · ₹${item.currentPrice}/hr`}
+                    {item.currentPrice != null && ` - Rs ${item.currentPrice}/hr`}
                     <br />
                     <Link to="/login">Sign in to reserve</Link>
                   </Popup>
@@ -111,7 +113,7 @@ export default function PublicMap() {
                 const fac = item.facility || item;
                 return (
                   <li key={fac._id || i} style={{ padding: '0.5rem 0', borderBottom: '1px solid var(--surface2)' }}>
-                    <strong>{fac.name}</strong> · {item.distance != null ? `${item.distance.toFixed(2)} km` : ''} · ₹{item.currentPrice ?? fac.basePricePerHour}/hr
+                    <strong>{fac.name}</strong> - {item.distance != null ? `${item.distance.toFixed(2)} km` : ''} - Rs {item.currentPrice ?? fac.basePricePerHour}/hr
                   </li>
                 );
               })}

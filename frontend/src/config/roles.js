@@ -91,6 +91,22 @@ export function canManageUsers(role) {
   return role === ROLES.SYSTEM_ADMIN || role === ROLES.ADMIN;
 }
 
+export function canAccessDemandPrediction(role) {
+  return role === ROLES.ADMIN;
+}
+
+export function canAccessRecommendation(role) {
+  return role === ROLES.DRIVER;
+}
+
+export function canAccessOCR(role) {
+  return role === ROLES.OFFICER;
+}
+
+export function canAccessTraffic(role) {
+  return !!role;
+}
+
 export function hasRole(user, ...roles) {
   return user && roles.includes(user.role);
 }

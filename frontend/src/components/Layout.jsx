@@ -10,6 +10,10 @@ import {
   canAccessViolations,
   canAccessZones,
   canAccessTenants,
+  canAccessDemandPrediction,
+  canAccessRecommendation,
+  canAccessOCR,
+  canAccessTraffic,
 } from '../config/roles';
 import {
   IconDashboard,
@@ -23,6 +27,10 @@ import {
   IconZones,
   IconTenants,
   IconProfile,
+  IconPrediction,
+  IconRecommend,
+  IconOCR,
+  IconTraffic,
 } from './DashboardIcons';
 
 const NAV_ITEMS = [
@@ -36,6 +44,10 @@ const NAV_ITEMS = [
   { to: '/analytics', label: 'Analytics', icon: IconAnalytics, show: canAccessAnalytics },
   { to: '/zones', label: 'Zones', icon: IconZones, show: canAccessZones },
   { to: '/tenants', label: 'Tenants', icon: IconTenants, show: canAccessTenants },
+  { to: '/demand-prediction', label: 'Demand Forecast', icon: IconPrediction, show: canAccessDemandPrediction },
+  { to: '/parking-recommendation', label: 'Recommend', icon: IconRecommend, show: canAccessRecommendation },
+  { to: '/license-plate-ocr', label: 'Plate OCR', icon: IconOCR, show: canAccessOCR },
+  { to: '/traffic-congestion', label: 'Traffic Flow', icon: IconTraffic, show: canAccessTraffic },
   { to: '/profile', label: 'Profile', icon: IconProfile, show: () => true },
 ];
 

@@ -25,6 +25,7 @@ router.get('/', (req, res) => {
       sessions: '/api/sessions',
       violations: '/api/violations',
       analytics: '/api/analytics/dashboard',
+      ml: '/api/ml/demand, /api/ml/recommendations, /api/ml/traffic',
     },
   });
 });
@@ -45,6 +46,7 @@ require('../routes/webhookRoutes');
 require('../routes/analyticsRoutes');
 require('../routes/zoneRoutes');
 require('../routes/tenantRoutes');
+require('../routes/mlRoutes');
 
 const server = http.createServer((req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');

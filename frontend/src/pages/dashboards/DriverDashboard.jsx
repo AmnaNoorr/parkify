@@ -34,6 +34,14 @@ export default function DriverDashboard() {
           <h3>Violations</h3>
           <p>View, pay or appeal fines</p>
         </Link>
+        <Link to="/parking-recommendation" className="dashboard-card">
+          <h3>Parking Recommendation</h3>
+          <p>Multi-objective optimization with personalization</p>
+        </Link>
+        <Link to="/traffic-congestion" className="dashboard-card">
+          <h3>Traffic & Congestion</h3>
+          <p>Real-time traffic flow & alternative routes</p>
+        </Link>
       </div>
     </div>
   );

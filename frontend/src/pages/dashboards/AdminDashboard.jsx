@@ -42,6 +42,14 @@ export default function AdminDashboard() {
           <h3>Tenants</h3>
           <p>Manage tenants</p>
         </Link>
+        <Link to="/demand-prediction" className="dashboard-card">
+          <h3>Demand Prediction</h3>
+          <p>ML-powered 48h parking demand forecast with ARIMA</p>
+        </Link>
+        <Link to="/traffic-congestion" className="dashboard-card">
+          <h3>Traffic & Congestion</h3>
+          <p>Real-time traffic flow, cruising analysis & alerts</p>
+        </Link>
       </div>
     </div>
   );

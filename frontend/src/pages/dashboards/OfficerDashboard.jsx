@@ -34,6 +34,10 @@ export default function OfficerDashboard() {
           <h3>Map</h3>
           <p>View areas</p>
         </Link>
+        <Link to="/license-plate-ocr" className="dashboard-card">
+          <h3>License Plate OCR</h3>
+          <p>Scan plates &amp; autofill violations</p>
+        </Link>
       </div>
     </div>
   );

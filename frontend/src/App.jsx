@@ -35,12 +35,17 @@ import AnalyticsRevenue from './pages/AnalyticsRevenue';
 import AnalyticsFacilityPerformance from './pages/AnalyticsFacilityPerformance';
 
 import PublicMap from './pages/PublicMap';
+import DemandPrediction from './pages/DemandPrediction';
+import ParkingRecommendation from './pages/ParkingRecommendation';
+import LicensePlateOCR from './pages/LicensePlateOCR';
+import TrafficCongestion from './pages/TrafficCongestion';
 import ZoneList from './pages/ZoneList';
 import ZoneDetail from './pages/ZoneDetail';
 import ZoneForm from './pages/ZoneForm';
 import TenantList from './pages/TenantList';
 import TenantDetail from './pages/TenantDetail';
 import TenantForm from './pages/TenantForm';
+import LandingPage from './pages/LandingPage';
 
 function AppRoutes() {
   const { user, loading } = useAuth();
@@ -49,6 +54,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/landing" element={<LandingPage />} />
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <Register />} />
       <Route path="/explore" element={<PublicMap />} />
@@ -76,6 +82,10 @@ function AppRoutes() {
         <Route path="analytics/occupancy" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsOccupancy /></RoleGuard>} />
         <Route path="analytics/revenue" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsRevenue /></RoleGuard>} />
         <Route path="analytics/facility/:facilityId/performance" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.OPERATOR]}><AnalyticsFacilityPerformance /></RoleGuard>} />
+        <Route path="demand-prediction" element={<RoleGuard allowedRoles={[ROLES.ADMIN]}><DemandPrediction /></RoleGuard>} />
+        <Route path="parking-recommendation" element={<RoleGuard allowedRoles={[ROLES.DRIVER]}><ParkingRecommendation /></RoleGuard>} />
+        <Route path="license-plate-ocr" element={<RoleGuard allowedRoles={[ROLES.OFFICER]}><LicensePlateOCR /></RoleGuard>} />
+        <Route path="traffic-congestion" element={<TrafficCongestion />} />
         <Route path="zones" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneList /></RoleGuard>} />
         <Route path="zones/new" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneForm /></RoleGuard>} />
         <Route path="zones/:id" element={<RoleGuard allowedRoles={[ROLES.ADMIN, ROLES.SYSTEM_ADMIN]}><ZoneDetail /></RoleGuard>} />
