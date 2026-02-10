@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { analyticsApi } from '../api/analytics';
+import { facilitiesApi } from '../api/facilities';
 
 export default function AnalyticsFacilityPerformance() {
-  const { facilityId } = useParams();
+  const { facilityId: paramFacilityId } = useParams();
+  const [facilities, setFacilities] = useState([]);
+  const [facilityId, setFacilityId] = useState(paramFacilityId || '');
   const [period, setPeriod] = useState('30d');
   const [performance, setPerformance] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    facilitiesApi.list({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.facilities) setFacilities(res.data.facilities);
+    }).catch(() => {});
+  }, []);
 
   const load = async () => {
     if (!facilityId) return;
@@ -30,7 +39,14 @@ export default function AnalyticsFacilityPerformance() {
         <h1>Facility performance</h1>
       </div>
       {error && <div className="alert alert-error">{error}</div>}
-      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', alignItems: 'flex-end' }}>
+      <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+        <div className="form-group" style={{ marginBottom: 0, minWidth: 250 }}>
+          <label>Facility</label>
+          <select value={facilityId} onChange={(e) => setFacilityId(e.target.value)}>
+            <option value="">-- Select facility --</option>
+            {facilities.map((f) => <option key={f._id} value={f._id}>{f.name} — {f.address || f.type}</option>)}
+          </select>
+        </div>
         <div className="form-group" style={{ marginBottom: 0, maxWidth: 120 }}>
           <label>Period</label>
           <select value={period} onChange={(e) => setPeriod(e.target.value)}>
@@ -39,7 +55,7 @@ export default function AnalyticsFacilityPerformance() {
             <option value="90d">90 days</option>
           </select>
         </div>
-        <button type="button" className="btn btn-primary" onClick={load} disabled={loading}>{loading ? 'Loading...' : 'Load'}</button>
+        <button type="button" className="btn btn-primary" onClick={load} disabled={loading || !facilityId}>{loading ? 'Loading...' : 'Load'}</button>
       </div>
       {performance && (
         <div className="grid grid-2">

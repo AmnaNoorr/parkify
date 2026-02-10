@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { violationsApi } from '../api/violations';
+import { facilitiesApi } from '../api/facilities';
 
 const TYPES = ['overstay', 'no_permit', 'disabled_misuse', 'no_parking', 'payment_evasion'];
 
 export default function ViolationReport() {
   const navigate = useNavigate();
+  const [facilities, setFacilities] = useState([]);
   const [form, setForm] = useState({
     type: 'overstay',
     vehiclePlate: '',
@@ -16,6 +18,12 @@ export default function ViolationReport() {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    facilitiesApi.list({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.facilities) setFacilities(res.data.facilities);
+    }).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,8 +59,11 @@ export default function ViolationReport() {
             <input value={form.vehiclePlate} onChange={(e) => setForm((f) => ({ ...f, vehiclePlate: e.target.value }))} required placeholder="ABC-1234" />
           </div>
           <div className="form-group">
-            <label>Facility ID (optional)</label>
-            <input value={form.facilityId} onChange={(e) => setForm((f) => ({ ...f, facilityId: e.target.value }))} />
+            <label>Facility (optional)</label>
+            <select value={form.facilityId} onChange={(e) => setForm((f) => ({ ...f, facilityId: e.target.value }))}>
+              <option value="">-- Select facility --</option>
+              {facilities.map((f) => <option key={f._id} value={f._id}>{f.name} — {f.address || f.type}</option>)}
+            </select>
           </div>
           <div className="form-group">
             <label>Space ID (optional)</label>

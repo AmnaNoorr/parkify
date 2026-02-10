@@ -1,13 +1,21 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { analyticsApi } from '../api/analytics';
+import { facilitiesApi } from '../api/facilities';
 
 export default function AnalyticsOccupancy() {
+  const [facilities, setFacilities] = useState([]);
   const [facilityId, setFacilityId] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    facilitiesApi.list({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.facilities) setFacilities(res.data.facilities);
+    }).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,8 +41,11 @@ export default function AnalyticsOccupancy() {
       <div className="card" style={{ maxWidth: 480, marginBottom: '1.5rem' }}>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Facility ID</label>
-            <input value={facilityId} onChange={(e) => setFacilityId(e.target.value)} required />
+            <label>Facility</label>
+            <select value={facilityId} onChange={(e) => setFacilityId(e.target.value)} required>
+              <option value="">-- Select facility --</option>
+              {facilities.map((f) => <option key={f._id} value={f._id}>{f.name} — {f.address || f.type}</option>)}
+            </select>
           </div>
           <div className="form-group">
             <label>Start date</label>

@@ -27,40 +27,50 @@ export default function Login() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 420, marginTop: '4rem' }}>
-      <div className="card">
-        <h1 style={{ margin: '0 0 1.5rem', fontSize: '1.5rem' }}>Sign in</h1>
-        {error && <div className="alert alert-error">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-            />
+    <div className="auth-page">
+      <div className="auth-shell">
+        <div className="auth-panel">
+          <div className="auth-brand">Smart City Parking</div>
+          <h1>Welcome back</h1>
+          <p>Sign in to manage parking operations, reservations, and analytics.</p>
+          <div className="auth-panel-actions">
+            <Link to="/landing" className="btn btn-ghost btn-sm">Back to landing</Link>
+            <Link to="/explore" className="btn btn-ghost btn-sm">Explore map</Link>
           </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={submitting}>
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-        <p style={{ marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          No account? <Link to="/register">Register</Link>
-          {' · '}
-          <Link to="/explore">Browse map</Link>
-        </p>
+        </div>
+        <div className="auth-card">
+          <h2>Sign in</h2>
+          <p className="auth-subtitle">Use your account credentials to continue.</p>
+          {error && <div className="alert alert-error">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+              />
+            </div>
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={submitting}>
+              {submitting ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
+          <p className="auth-footnote">
+            No account? <Link to="/register">Register</Link> · <Link to="/explore">Browse map</Link>
+          </p>
+        </div>
       </div>
     </div>
   );

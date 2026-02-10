@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { reservationsApi } from '../api/reservations';
+import { facilitiesApi } from '../api/facilities';
 
 export default function ReservationCreate() {
   const navigate = useNavigate();
+  const [facilities, setFacilities] = useState([]);
   const [form, setForm] = useState({
     facilityId: '',
     spaceId: '',
@@ -14,6 +16,12 @@ export default function ReservationCreate() {
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    facilitiesApi.list({ limit: 100 }).then((res) => {
+      if (res.success && res.data?.facilities) setFacilities(res.data.facilities);
+    }).catch(() => {});
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -48,8 +56,11 @@ export default function ReservationCreate() {
       <div className="card" style={{ maxWidth: 480 }}>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Facility ID</label>
-            <input value={form.facilityId} onChange={(e) => setForm((f) => ({ ...f, facilityId: e.target.value }))} required />
+            <label>Facility</label>
+            <select value={form.facilityId} onChange={(e) => setForm((f) => ({ ...f, facilityId: e.target.value }))} required>
+              <option value="">-- Select facility --</option>
+              {facilities.map((f) => <option key={f._id} value={f._id}>{f.name} — {f.address || f.type}</option>)}
+            </select>
           </div>
           <div className="form-group">
             <label>Space ID (optional)</label>

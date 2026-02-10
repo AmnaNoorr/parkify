@@ -3,14 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const ROLES = [
-  { value: 'city_planner', label: 'City Planner' },
+  { value: 'driver', label: 'Driver' },
   { value: 'facility_manager', label: 'Facility Manager' },
+  { value: 'attendant', label: 'Attendant' },
   { value: 'enforcement_officer', label: 'Enforcement Officer' },
   { value: 'enforcement_supervisor', label: 'Enforcement Supervisor' },
-  { value: 'attendant', label: 'Attendant' },
-  { value: 'driver', label: 'Driver' },
-  { value: 'system_admin', label: 'System Admin' },
+  { value: 'city_planner', label: 'City Planner' },
 ];
+
+const TENANT_REQUIRED = new Set([
+  'facility_manager',
+  'attendant',
+  'enforcement_officer',
+  'enforcement_supervisor',
+]);
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -19,6 +25,7 @@ export default function Register() {
     name: '',
     role: 'driver',
     tenantId: '',
+    vehiclePlates: '',
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -27,6 +34,15 @@ export default function Register() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === 'role') {
+      setForm((f) => ({
+        ...f,
+        role: value,
+        tenantId: TENANT_REQUIRED.has(value) ? f.tenantId : '',
+        vehiclePlates: value === 'driver' ? f.vehiclePlates : '',
+      }));
+      return;
+    }
     setForm((f) => ({ ...f, [name]: value }));
   };
 
@@ -35,8 +51,16 @@ export default function Register() {
     setError('');
     setSubmitting(true);
     try {
+      if (TENANT_REQUIRED.has(form.role) && !form.tenantId.trim()) {
+        setError('Tenant ID is required for this role');
+        setSubmitting(false);
+        return;
+      }
       const body = { email: form.email, password: form.password, name: form.name, role: form.role };
-      if (form.tenantId) body.tenantId = form.tenantId;
+      if (form.tenantId) body.tenantId = form.tenantId.trim();
+      if (form.role === 'driver' && form.vehiclePlates.trim()) {
+        body.vehiclePlates = form.vehiclePlates.split(',').map((p) => p.trim()).filter(Boolean);
+      }
       await register(body);
       navigate('/');
     } catch (err) {
@@ -47,42 +71,73 @@ export default function Register() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: 420, marginTop: '4rem' }}>
-      <div className="card">
-        <h1 style={{ margin: '0 0 1.5rem', fontSize: '1.5rem' }}>Register</h1>
-        {error && <div className="alert alert-error">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Email</label>
-            <input name="email" type="email" value={form.email} onChange={handleChange} required />
+    <div className="auth-page">
+      <div className="auth-shell">
+        <div className="auth-panel">
+          <div className="auth-brand">Smart City Parking</div>
+          <h1>Create your account</h1>
+          <p>Choose your role to see the right fields. You can update details later in your profile.</p>
+          <div className="auth-panel-actions">
+            <Link to="/landing" className="btn btn-ghost btn-sm">Back to landing</Link>
+            <Link to="/explore" className="btn btn-ghost btn-sm">Explore map</Link>
           </div>
-          <div className="form-group">
-            <label>Password</label>
-            <input name="password" type="password" value={form.password} onChange={handleChange} required />
-          </div>
-          <div className="form-group">
-            <label>Name</label>
-            <input name="name" value={form.name} onChange={handleChange} required />
-          </div>
-          <div className="form-group">
-            <label>Role</label>
-            <select name="role" value={form.role} onChange={handleChange}>
-              {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>{r.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group">
-            <label>Tenant ID (optional)</label>
-            <input name="tenantId" value={form.tenantId} onChange={handleChange} placeholder="ObjectId for operator/officer" />
-          </div>
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={submitting}>
-            {submitting ? 'Creating account...' : 'Register'}
-          </button>
-        </form>
-        <p style={{ marginTop: '1rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
+        </div>
+        <div className="auth-card">
+          <h2>Register</h2>
+          <p className="auth-subtitle">Create a new account in minutes.</p>
+          {error && <div className="alert alert-error">{error}</div>}
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Email</label>
+              <input name="email" type="email" value={form.email} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Password</label>
+              <input name="password" type="password" value={form.password} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Name</label>
+              <input name="name" value={form.name} onChange={handleChange} required />
+            </div>
+            <div className="form-group">
+              <label>Role</label>
+              <select name="role" value={form.role} onChange={handleChange}>
+                {ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>{r.label}</option>
+                ))}
+              </select>
+            </div>
+            {TENANT_REQUIRED.has(form.role) && (
+              <div className="form-group">
+                <label>Tenant ID</label>
+                <input
+                  name="tenantId"
+                  value={form.tenantId}
+                  onChange={handleChange}
+                  placeholder="Tenant ObjectId from your organization"
+                  required
+                />
+              </div>
+            )}
+            {form.role === 'driver' && (
+              <div className="form-group">
+                <label>Vehicle plate(s)</label>
+                <input
+                  name="vehiclePlates"
+                  value={form.vehiclePlates}
+                  onChange={handleChange}
+                  placeholder="e.g. ABC-123, XYZ-456"
+                />
+              </div>
+            )}
+            <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={submitting}>
+              {submitting ? 'Creating account...' : 'Register'}
+            </button>
+          </form>
+          <p className="auth-footnote">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </p>
+        </div>
       </div>
     </div>
   );
